@@ -32,6 +32,18 @@ causes `Failed transaction (2147483646)`, and the **post-ADB cleanup + launcher 
 
 ---
 
+## Screenshots
+
+| The **Allow USB debugging?** prompt to accept after the broadcast | Clean launcher after debloat (Gathin TV Home) |
+|---|---|
+| ![Allow USB debugging prompt on the TV](USB.jpeg) | ![Clean TV launcher with YouTube, JioHotstar and other apps](screenshots/home-launcher.jpg) |
+
+| SmartTube — ad-free YouTube TV client (remote-friendly) | Termux ready for the enable commands |
+|---|---|
+| ![SmartTube browse screen on the box](screenshots/smarttube.jpg) | ![Termux prompt on the box](screenshots/termux.jpg) |
+
+---
+
 ## The one thing that makes it work (read this first)
 
 On this Android 14 build, `am`/`pm`/`cmd` from an **untrusted app** (Termux, `u0_a*`)
@@ -75,13 +87,13 @@ command -v cmd   # want: /data/data/com.termux/files/usr/bin/cmd
 
 ## Step 2 — Enable ADB from Termux
 
-Serve `scripts/enable_adb_termux.sh` from your PC on the same LAN (or type the commands
+Serve `enable_adb_termux.sh` from your PC on the same LAN (or type the commands
 directly). Example, from the folder you cloned:
 
 ```sh
 # PC (replace with your own LAN IP):
 HOST_IP=$(hostname -I | awk '{print $1}')
-python3 -m http.server 8000 --bind "$HOST_IP" --directory scripts
+python3 -m http.server 8000 --bind "$HOST_IP"
 ```
 
 In Termux on the box:
@@ -125,10 +137,10 @@ adb -s <BOX-IP>:5555 shell id   # -> uid=2000(shell)
 
 ## Step 3 — Remove the Airtel / Tata Elxsi lock and keep ADB permanent
 
-Run `scripts/debloat.sh` from your PC (edit `BOX` or pass it as the first argument):
+Run `debloat.sh` from your PC (edit `BOX` inside the script or pass the box IP as the first argument):
 
 ```sh
-./scripts/debloat.sh 192.168.1.50
+./debloat.sh 192.168.1.50
 ```
 
 This uninstalls the enforcement/OTA apps for user 0, sets `adb_enabled=1`,
@@ -155,12 +167,12 @@ Termux, Monet/Projectivy, YouTube TV, Netflix, etc. Android 14 refuses `pm enabl
 `pm uninstall --user 0` + `install-existing` preserves `disabledComponents`.
 
 **What works:** pull the APK splits, fully uninstall, then reinstall them once ICX is gone.
-See [`scripts/repair_app.py`](scripts/repair_app.py) (automates this for any package), e.g.:
+See [`repair_app.py`](repair_app.py) (automates this for any package), e.g.:
 
 ```sh
-python3 scripts/repair_app.py 192.168.1.50 com.klevico.monet
-python3 scripts/repair_app.py 192.168.1.50 com.termux
-python3 scripts/repair_app.py 192.168.1.50 com.spocky.projengmenu
+python3 repair_app.py 192.168.1.50 com.klevico.monet
+python3 repair_app.py 192.168.1.50 com.termux
+python3 repair_app.py 192.168.1.50 com.spocky.projengmenu
 ```
 
 Then set the default home launcher:
@@ -181,6 +193,32 @@ adb -s 192.168.1.50 install youtube.apk
 adb -s 192.168.1.50 shell pm disable-user --user 0 com.google.android.youtube.tv
 adb -s 192.168.1.50 shell pm disable-user --user 0 com.google.android.youtube.tvmusic
 ```
+
+---
+
+## Step 5 — Install unknown apps (the Settings option is missing)
+
+The ROM removes the **Settings → Security → Install unknown apps** screen
+(`SecurityFragment.needToShowManageResource()` / `isUnknownSourcesBlocked()` are
+hard-patched), but the per-app AppOps permission behind that screen can still be
+granted over ADB. Run the helper from your PC:
+
+```sh
+./enable_unknown_sources.sh 192.168.1.50
+```
+
+It grants `REQUEST_INSTALL_PACKAGES` to CX File Explorer, Universal Installer,
+common browsers, and any installed third-party app that requests the permission.
+
+Or do it manually for a specific file manager / installer:
+
+```sh
+adb -s 192.168.1.50:5555 shell cmd appops set com.cxinventor.file.explorer REQUEST_INSTALL_PACKAGES allow
+adb -s 192.168.1.50:5555 shell cmd appops set app.pwhs.universalinstaller REQUEST_INSTALL_PACKAGES allow
+```
+
+Then open the file manager on the TV and tap an APK. Installing from a PC with
+`adb install app.apk` never needed this permission in the first place.
 
 ---
 
@@ -208,15 +246,19 @@ needs elevated Android API access, Shizuku can be started from `adb shell`.
 | "Open" button disabled on installed apps | ICX disabled their launcher activity; run Step 4 repair. |
 | Developer options on but USB debugging greyed out | Normal on suspended boxes; `adbd` still comes up via the broadcast. |
 | `adb connect` says `connection refused` | Accept the on-TV "Allow USB debugging?" prompt; check `adb shell settings get global adb_enabled`. |
+| No "Install unknown apps" option in Settings | The ROM removed that screen; run `./enable_unknown_sources.sh <BOX-IP>` or grant the AppOps permission manually (Step 5). |
+| Installing an APK from a file manager is blocked | Grant `REQUEST_INSTALL_PACKAGES` to that file manager/installer (Step 5), or just use `adb install`. |
 
 ---
 
 ## Files
 
-- `scripts/enable_adb_termux.sh` — run inside Termux on the box.
-- `scripts/debloat.sh` — run from PC via ADB; removes Airtel/ICX/updaters and locks in ADB.
-- `scripts/repair_app.py` — pull splits → uninstall → reinstall to clear `disabledComponents`.
-- `docs/findings.md` — technical notes on the Binder/PATH pitfall, component-state restriction, and root.
+- `enable_adb_termux.sh` — run inside Termux on the box (the ordered ADB-enable sequence).
+- `debloat.sh` — run from PC via ADB; removes Airtel/ICX/updaters and locks in ADB.
+- `repair_app.py` — pull splits → uninstall → reinstall to clear ICX's `disabledComponents`.
+- `enable_unknown_sources.sh` — grants the hidden "install unknown apps" AppOps permission to file managers/installers.
+- `findings.md` — technical notes on the Binder/PATH pitfall, component-state restriction, and root.
+- `USB.jpeg`, `screenshots/` — photos and ADB screenshots of the working box.
 - `LICENSE` — MIT.
 
 ---
