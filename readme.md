@@ -34,9 +34,9 @@ causes `Failed transaction (2147483646)`, and the **post-ADB cleanup + launcher 
 
 ## Screenshots
 
-| The **Allow USB debugging?** prompt to accept after the broadcast | Clean launcher after debloat (Gathin TV Home) |
+| The **Allow USB debugging?** prompt to accept after the broadcast | **CleanYourTV** launcher (`com.gathin.tvhome`) after debloat |
 |---|---|
-| ![Allow USB debugging prompt on the TV](USB.jpeg) | ![Clean TV launcher with YouTube, JioHotstar and other apps](screenshots/home-launcher.jpg) |
+| ![Allow USB debugging prompt on the TV](USB.jpeg) | ![CleanYourTV home screen with YouTube, JioHotstar and other apps](screenshots/home-launcher.jpg) |
 
 | SmartTube — ad-free YouTube TV client (remote-friendly) | Termux ready for the enable commands |
 |---|---|
@@ -196,6 +196,23 @@ adb -s <BOX-IP>:5555 shell cmd package set-home-activity com.klevico.monet/com.k
 adb -s <BOX-IP>:5555 shell cmd package set-home-activity com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity
 ```
 
+### Recommended launcher: CleanYourTV (Apple TV-style)
+
+The launcher shown in the screenshots is **CleanYourTV** (`com.gathin.tvhome`, aka
+"Home"/Gathin TV Home) by [Gathin](https://github.com/Gathin23/cleanyourtv) (MIT).
+A copy of the APK is included in this repo under [`launcher/`](launcher/):
+
+```sh
+adb -s <BOX-IP>:5555 install launcher/CleanYourTV-v3.2-com.gathin.tvhome.apk
+adb -s <BOX-IP>:5555 shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
+# optional: let the network pill show the real SSID / interface name
+adb -s <BOX-IP>:5555 shell pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION
+adb -s <BOX-IP>:5555 shell pm grant com.gathin.tvhome android.permission.ACCESS_COARSE_LOCATION
+```
+
+More details, the clock screensaver, remote-key mapping and uninstall steps are in
+[`launcher/README.md`](launcher/README.md). Monet and Projectivy remain good alternatives.
+
 The built-in `com.google.android.youtube.tv` and `com.google.android.youtube.tvmusic`
 activities are also disabled by ICX and cannot be re-enabled without root; simply install
 the standard **YouTube** APK (`com.google.android.youtube`, universal/armeabi-v7a) via
@@ -271,8 +288,9 @@ needs elevated Android API access, Shizuku can be started from `adb shell`.
 - `repair_app.py` — pull splits → uninstall → reinstall to clear ICX's `disabledComponents`.
 - `enable_unknown_sources.sh` — grants the hidden "install unknown apps" AppOps permission to file managers/installers.
 - `findings.md` — technical notes on the Binder/PATH pitfall, component-state restriction, and root.
+- `launcher/` — the recommended **CleanYourTV** launcher APK (`com.gathin.tvhome`) plus install/configuration notes.
 - `USB.jpeg`, `screenshots/` — photos and ADB screenshots of the working box.
-- `LICENSE` — MIT.
+- `LICENSE` — MIT (guide); the bundled launcher is MIT-licensed by Gathin, see `launcher/README.md`.
 
 ---
 

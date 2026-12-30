@@ -33,3 +33,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Bundled launcher APK is intentionally shared in this repo
+!launcher/*.apk
