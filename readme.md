@@ -22,13 +22,19 @@ remove the Airtel/Tata Elxsi management layer, and use a normal launcher + YouTu
 | Security patch | 2025-09-01 |
 | State | Suspended subscription; Play Store/USB debugging blocked by `com.tataelxsi.icx` |
 
-**Credits:** This guide and repository were compiled and maintained by
-**[@0xk4ran](https://github.com/0xk4ran)**. The OEM broadcast itself was discovered
-and documented by the community in
-[naviyanka/EnableGreyedADB](https://github.com/naviyanka/EnableGreyedADB) and
+**Credits:** The OEM broadcast method, firmware analysis and most of the hard
+reverse-engineering were published by the community in
+[naviyanka/EnableGreyedADB](https://github.com/naviyanka/EnableGreyedADB) (with
+[@ArchaicScorer](https://github.com/ArchaicScorer),
+[@rickjoeantony](https://github.com/rickjoeantony),
+[@Arnav-Sood03](https://github.com/Arnav-Sood03),
+[@bharathraj0643](https://github.com/bharathraj0643) and others) and independently by
 [cheekupie-sh/xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor).
-This repo adds the **exact working Termux sequence**, the **critical PATH pitfall** that
-causes `Failed transaction (2147483646)`, and the **post-ADB cleanup + launcher repair** steps.
+The launcher is [CleanYourTV by Gathin](https://github.com/Gathin23/cleanyourtv).
+This repo by **[@0xk4ran](https://github.com/0xk4ran)** adds the tested
+Termux sequence for this exact unit, the **critical PATH pitfall** behind
+`Failed transaction (2147483646)`, the **post-ADB cleanup + launcher repair**
+scripts, and the screenshots. See **[CREDITS.md](CREDITS.md)** for the full list.
 
 ---
 
@@ -288,15 +294,24 @@ needs elevated Android API access, Shizuku can be started from `adb shell`.
 - `repair_app.py` — pull splits → uninstall → reinstall to clear ICX's `disabledComponents`.
 - `enable_unknown_sources.sh` — grants the hidden "install unknown apps" AppOps permission to file managers/installers.
 - `findings.md` — technical notes on the Binder/PATH pitfall, component-state restriction, and root.
+- `CREDITS.md` — full attribution to the researchers and projects this guide builds on.
 - `launcher/` — the recommended **CleanYourTV** launcher APK (`com.gathin.tvhome`) plus install/configuration notes.
 - `USB.jpeg`, `screenshots/` — photos and ADB screenshots of the working box.
 - `LICENSE` — MIT (guide); the bundled launcher is MIT-licensed by Gathin, see `launcher/README.md`.
 
 ---
 
+## Credits
+
+This work builds on published community research — full attribution to the
+researchers, launcher author and tooling projects is in **[CREDITS.md](CREDITS.md)**.
+In particular: [naviyanka/EnableGreyedADB](https://github.com/naviyanka/EnableGreyedADB),
+[cheekupie-sh/xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor), and
+[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv).
+
 ## Author
 
-- **[@0xk4ran](https://github.com/0xk4ran)**
+- **[@0xk4ran](https://github.com/0xk4ran)** — testing, packaging, scripts and docs for this unit.
 
 > Security research / educational use only, on hardware you own or are authorised to test.
 > The CPE is the operator's property; do not use this to obtain or resell paid service.
