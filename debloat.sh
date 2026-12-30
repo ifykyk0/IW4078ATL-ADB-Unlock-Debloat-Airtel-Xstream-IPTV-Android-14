@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Run from your PC after ADB is connected. Usage: ./debloat.sh <BOX-IP>
 set -euo pipefail
-BOX="${1:-192.168.1.50}"
+BOX="${1:-${BOX:-}}"
+if [ -z "$BOX" ]; then
+  echo "Usage: $0 <BOX-IP>   (or: BOX=192.168.x.x $0)" >&2
+  exit 1
+fi
 ADB=(adb -s "$BOX:5555")
 
 # Uninstall (user 0) the Airtel / Tata Elxsi enforcement and OTA updater layer.

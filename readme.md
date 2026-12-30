@@ -87,6 +87,19 @@ command -v cmd   # want: /data/data/com.termux/files/usr/bin/cmd
 
 ## Step 2 — Enable ADB from Termux
 
+### Find the box's IP address first
+
+The IP is **not the same for everyone** — your router assigns it, and home networks
+use different subnets (`192.168.0.x`, `192.168.1.x`, `192.168.2.x`, …). Find yours on the TV:
+
+- **Settings → Network & Internet →** select the connected network → **IP address**, or
+- **Settings → Device Preferences → About → Status → IP address**, or
+- your router's DHCP lease list: look for hostname **`XstreamIPTV1-VT`**.
+
+It will look like `192.168.2.119` (that was this box on the author's network — yours will differ).
+Use that address wherever **`<BOX-IP>`** appears below. `<PC-IP>` is your computer's LAN IP
+(`hostname -I` on Linux, `ipconfig` on Windows, `ifconfig`/Settings on macOS).
+
 Serve `enable_adb_termux.sh` from your PC on the same LAN (or type the commands
 directly). Example, from the folder you cloned:
 
@@ -137,10 +150,10 @@ adb -s <BOX-IP>:5555 shell id   # -> uid=2000(shell)
 
 ## Step 3 — Remove the Airtel / Tata Elxsi lock and keep ADB permanent
 
-Run `debloat.sh` from your PC (edit `BOX` inside the script or pass the box IP as the first argument):
+Run `debloat.sh` from your PC, passing your box's IP (or set `BOX=...` in the environment):
 
 ```sh
-./debloat.sh 192.168.1.50
+./debloat.sh <BOX-IP>          # e.g. ./debloat.sh 192.168.2.119
 ```
 
 This uninstalls the enforcement/OTA apps for user 0, sets `adb_enabled=1`,
@@ -170,17 +183,17 @@ Termux, Monet/Projectivy, YouTube TV, Netflix, etc. Android 14 refuses `pm enabl
 See [`repair_app.py`](repair_app.py) (automates this for any package), e.g.:
 
 ```sh
-python3 repair_app.py 192.168.1.50 com.klevico.monet
-python3 repair_app.py 192.168.1.50 com.termux
-python3 repair_app.py 192.168.1.50 com.spocky.projengmenu
+python3 repair_app.py <BOX-IP> com.klevico.monet
+python3 repair_app.py <BOX-IP> com.termux
+python3 repair_app.py <BOX-IP> com.spocky.projengmenu
 ```
 
 Then set the default home launcher:
 
 ```sh
-adb -s 192.168.1.50 shell cmd package set-home-activity com.klevico.monet/com.klevico.monet.HomeActivity
+adb -s <BOX-IP>:5555 shell cmd package set-home-activity com.klevico.monet/com.klevico.monet.HomeActivity
 # or Projectivy:
-adb -s 192.168.1.50 shell cmd package set-home-activity com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity
+adb -s <BOX-IP>:5555 shell cmd package set-home-activity com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity
 ```
 
 The built-in `com.google.android.youtube.tv` and `com.google.android.youtube.tvmusic`
@@ -189,9 +202,9 @@ the standard **YouTube** APK (`com.google.android.youtube`, universal/armeabi-v7
 `adb install` and disable the broken system ones:
 
 ```sh
-adb -s 192.168.1.50 install youtube.apk
-adb -s 192.168.1.50 shell pm disable-user --user 0 com.google.android.youtube.tv
-adb -s 192.168.1.50 shell pm disable-user --user 0 com.google.android.youtube.tvmusic
+adb -s <BOX-IP>:5555 install youtube.apk
+adb -s <BOX-IP>:5555 shell pm disable-user --user 0 com.google.android.youtube.tv
+adb -s <BOX-IP>:5555 shell pm disable-user --user 0 com.google.android.youtube.tvmusic
 ```
 
 ---
@@ -204,7 +217,7 @@ hard-patched), but the per-app AppOps permission behind that screen can still be
 granted over ADB. Run the helper from your PC:
 
 ```sh
-./enable_unknown_sources.sh 192.168.1.50
+./enable_unknown_sources.sh <BOX-IP>
 ```
 
 It grants `REQUEST_INSTALL_PACKAGES` to CX File Explorer, Universal Installer,
@@ -213,8 +226,8 @@ common browsers, and any installed third-party app that requests the permission.
 Or do it manually for a specific file manager / installer:
 
 ```sh
-adb -s 192.168.1.50:5555 shell cmd appops set com.cxinventor.file.explorer REQUEST_INSTALL_PACKAGES allow
-adb -s 192.168.1.50:5555 shell cmd appops set app.pwhs.universalinstaller REQUEST_INSTALL_PACKAGES allow
+adb -s <BOX-IP>:5555 shell cmd appops set com.cxinventor.file.explorer REQUEST_INSTALL_PACKAGES allow
+adb -s <BOX-IP>:5555 shell cmd appops set app.pwhs.universalinstaller REQUEST_INSTALL_PACKAGES allow
 ```
 
 Then open the file manager on the TV and tap an APK. Installing from a PC with
