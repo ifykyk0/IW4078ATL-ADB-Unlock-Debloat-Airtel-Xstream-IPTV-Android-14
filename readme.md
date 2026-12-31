@@ -31,7 +31,7 @@ reverse-engineering were published by the community in
 [@bharathraj0643](https://github.com/bharathraj0643) and others) and independently by
 [cheekupie-sh/xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor).
 The launcher is [CleanYourTV by Gathin](https://github.com/Gathin23/cleanyourtv).
-This repo by **[@0xk4ran](https://github.com/0xk4ran)** adds the tested
+This repo by **[Sanchit Sood](https://github.com/Soodsanchit1)** adds the tested
 Termux sequence for this exact unit, the **critical PATH pitfall** behind
 `Failed transaction (2147483646)`, the **post-ADB cleanup + launcher repair**
 scripts, and the screenshots. See **[CREDITS.md](CREDITS.md)** for the full list.
@@ -311,7 +311,10 @@ In particular: [naviyanka/EnableGreyedADB](https://github.com/naviyanka/EnableGr
 
 ## Author
 
-- **[@0xk4ran](https://github.com/0xk4ran)** — testing, packaging, scripts and docs for this unit.
+**Main contributor:** **Sanchit Sood** — testing, packaging, scripts and docs for this unit.
+
+- Discord: **boss baby** (`bossbaby0107`)
+- GitHub: [@Soodsanchit1](https://github.com/Soodsanchit1)
 
 > Security research / educational use only, on hardware you own or are authorised to test.
 > The CPE is the operator's property; do not use this to obtain or resell paid service.
